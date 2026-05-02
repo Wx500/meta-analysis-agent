@@ -1,0 +1,65 @@
+# Example: Aspirin + Colorectal Cancer Prevention Meta-Analysis
+search:
+  databases:
+    - pubmed
+  queries:
+    - "aspirin colorectal cancer prevention randomized trial"
+    - "aspirin colorectal adenoma prevention"
+  max_results_per_db: 200
+  date_from: "2000-01-01"
+  languages:
+    - en
+  email: "researcher@example.com"
+
+screening:
+  dedup_threshold: 85.0
+  study_designs:
+    - RCT
+  min_sample_size: 50
+  pico_keywords:
+    population:
+      - colorectal cancer
+      - colorectal adenoma
+      - colon cancer
+    intervention:
+      - aspirin
+      - acetylsalicylic acid
+    comparator:
+      - placebo
+      - control
+    outcome:
+      - incidence
+      - recurrence
+      - prevention
+  exclusion_keywords:
+    - in vitro
+    - animal
+    - review
+    - meta-analysis
+
+extraction:
+  outcome_primary: "colorectal adenoma incidence"
+  metric_primary: RR
+  auto_parse_pdf: true
+
+analysis:
+  model: random
+  method: DL
+  alpha: 0.05
+  metric: RR
+  run_leave_one_out: true
+  run_egger: true
+  run_begg: true
+  run_trim_fill: true
+  prediction_interval: true
+
+plot:
+  dpi: 300
+  format: pdf
+  show_weights: true
+  reference_line: 1.0
+
+report:
+  output_dir: output/aspirin_crc
+  title: "Aspirin and Colorectal Cancer Prevention — Meta-Analysis"
+  figure_format: pdf

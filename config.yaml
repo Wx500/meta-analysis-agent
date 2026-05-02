@@ -1,0 +1,107 @@
+# Meta-Analysis Agent — Default Configuration
+# This file controls the complete PRISMA-compliant meta-analysis pipeline.
+
+# ── Literature Search ──────────────────────────────────────────────
+search:
+  databases:
+    - pubmed
+    - clinicaltrials
+    # - cnki        # Requires institutional access
+    # - embase      # Requires Elsevier API key
+    # - cochrane    # Requires Wiley/Cochrane API access
+  queries:
+    - "TEAD inhibitor cancer clinical trial"
+    # Add additional queries as needed:
+    # - "hippo pathway targeted therapy"
+  max_results_per_db: 200
+  date_from: "2015-01-01"
+  date_to: ""              # Empty = present
+  languages:
+    - en
+  email: ""                # Required for NCBI E-utilities
+  pubmed_api_key: ""       # Optional: increases rate limit to 10/sec
+  clinicaltrials_api_key: ""
+
+# ── Screening ──────────────────────────────────────────────────────
+screening:
+  dedup_threshold: 85.0    # Fuzzy matching threshold (0-100)
+  study_designs:
+    - RCT
+  min_sample_size: 10
+  # PICO keywords for abstract screening
+  pico_keywords:
+    population:
+      - cancer
+      - tumor
+      - carcinoma
+    intervention:
+      - inhibitor
+      - targeted therapy
+    comparator:
+      - placebo
+      - standard of care
+    outcome:
+      - response
+      - survival
+      - progression
+  # Keywords that trigger automatic exclusion
+  exclusion_keywords:
+    - in vitro
+    - animal model
+    - case report
+
+# ── Data Extraction ────────────────────────────────────────────────
+extraction:
+  outcome_primary: "overall response rate"
+  outcome_secondary: []
+  metric_primary: OR        # OR | RR | RD | HR | MD | SMD
+  auto_parse_pdf: true
+
+# ── Meta-Analysis ──────────────────────────────────────────────────
+analysis:
+  model: random             # fixed | random
+  method: DL                # DL (DerSimonian-Laird) | REML | PM (Paule-Mandel)
+  alpha: 0.05               # Significance level
+  metric: OR               # Effect metric
+
+  # Subgroup analysis
+  subgroup_variable: ""     # e.g., "cancer_type" — requires covariates in data
+  subgroup_levels: []
+
+  # Sensitivity analysis
+  run_leave_one_out: true
+  run_cumulative: false
+
+  # Publication bias
+  run_egger: true
+  run_begg: true
+  run_trim_fill: true
+
+  # Prediction interval
+  prediction_interval: true
+
+# ── Plotting ───────────────────────────────────────────────────────
+plot:
+  dpi: 300
+  format: pdf               # pdf | svg | png
+  width_inches: 8.0
+  height_inches: 10.0
+  show_weights: true
+  sort_by_weight: false
+  sort_by_year: true
+  reference_line: 0.0       # 0 = no effect (log-scale)
+  colormap: viridis
+  annotation_fontsize: 8.0
+
+# ── Report ─────────────────────────────────────────────────────────
+report:
+  output_dir: output
+  title: "Meta-Analysis Report"
+  include_prisma: true
+  include_methods: true
+  include_tables: true
+  include_figures: true
+  figure_format: pdf
+  template: default
+
+verbose: false
